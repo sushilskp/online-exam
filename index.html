@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Exam Website</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* General Styles */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    body{background:#1a1a1a;color:#f0f0f0;line-height:1.6;} /* Dark background, light text */
+    header,footer{background:#0d0d0d;color:#fff;padding:15px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.3);}
+    nav{display:flex;justify-content:center;gap:25px;margin:10px 0;flex-wrap:wrap;}
+    nav a{color:#fff;text-decoration:none;font-weight:bold;padding:5px 10px;border-radius:5px;transition:background-color 0.3s ease;}
+    nav a:hover{background-color:#333;text-decoration:none;}
+    .container{padding:20px;max-width:1100px;margin:0 auto;}
+
+    /* Subject Cards */
+    .subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;margin-top:25px;}
+    .card{background:#2a2a2a;padding:20px;border-radius:12px;box-shadow:0 6px 12px rgba(0,0,0,0.4);text-align:center;transition:transform 0.3s ease, box-shadow 0.3s ease;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:1px solid #3a3a3a;}
+    .card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 8px 16px rgba(0,0,0,0.6);}
+    .card img{max-width:100%;height:160px;object-fit:contain;border-radius:8px;margin-bottom:15px;}
+    .card h3{color:#e0e0e0;margin-bottom:10px;}
+
+    /* Buttons */
+    button{padding:12px 25px;margin-top:15px;background:#007bff;border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:1rem;font-weight:bold;transition:background-color 0.3s ease, transform 0.2s ease;}
+    button:hover{background:#0056b3;transform:translateY(-2px);}
+    button.secondary{background:#6c757d;margin-left:10px;}
+    button.secondary:hover{background:#5a6268;}
+
+    /* Forms (Login/Register) */
+    .auth-container{display:flex;justify-content:center;align-items:flex-start;gap:30px;margin-top:30px;flex-wrap:wrap;}
+    form{max-width:450px;width:100%;background:#2a2a2a;padding:30px;border-radius:12px;box-shadow:0 6px 12px rgba(0,0,0,0.4);border:1px solid #3a3a3a;}
+    form h2{color:#e0e0e0;margin-bottom:20px;text-align:center;}
+    form input{width:100%;padding:12px;margin:10px 0;border:1px solid #555;border-radius:6px;background:#3a3a3a;color:#f0f0f0;font-size:1rem;}
+    form input::placeholder{color:#bbb;}
+    form input:focus{outline:none;border-color:#007bff;box-shadow:0 0 0 3px rgba(0,123,255,0.25);}
+    .form-toggle-link{text-align:center;margin-top:15px;}
+    .form-toggle-link a{color:#007bff;text-decoration:none;font-weight:bold;}
+    .form-toggle-link a:hover{text-decoration:underline;}
+
+    /* Utility */
+    .hidden{display:none;}
+    .question{background:#2a2a2a;padding:20px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);margin:15px 0;border:1px solid #3a3a3a;}
+    .question p{color:#f0f0f0;margin-bottom:10px;}
+    .question label{color:#d0d0d0;display:block;margin:8px 0;cursor:pointer;}
+    .question input[type='radio']{margin-right:10px;transform:scale(1.1);}
+    .controls{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0;align-items:center;}
+    .study-links{background:#2a2a2a;padding:20px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);margin:15px 0;border:1px solid #3a3a3a;}
+    .study-links ul{list-style:none;padding:0;}
+    .study-links li{margin-bottom:10px;}
+    .study-links a{color:#007bff;text-decoration:none;}
+    .study-links a:hover{text-decoration:underline;}
+    .small{font-size:0.85rem;color:#aaa;}
+    footer{margin-top:40px;padding:20px;}
+    .results-history{background:#2a2a2a;padding:20px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);margin-top:20px;border:1px solid #3a3a3a;}
+    .results-history h4{color:#e0e0e0;margin-bottom:15px;}
+    .results-history ul{list-style:none;padding:0;}
+    .results-history li{background:#3a3a3a;padding:10px 15px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+    .results-history li strong{color:#007bff;}
+
+    /* Responsive Adjustments */
+    @media (max-width:768px){
+      .subjects{grid-template-columns:1fr;}
+      .card img{height:120px;}
+      nav{gap:15px;}
+      nav a{padding:8px 12px;}
+      .auth-container{flex-direction:column;align-items:center;}
+      form{max-width:90%;}
+    }
+    @media (max-width:480px){
+      button{padding:10px 20px;font-size:0.9rem;}
+      .card{padding:15px;}
+      .card img{height:100px;}
+      .container{padding:15px;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📘 Online Exam Portal</h1>
+  <nav>
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('profile')">Profile</a>
+    <a href="#" onclick="showPage('auth')">Login/Register</a> <!-- Combined Auth Page -->
+    <a href="#" onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<!-- Home Page -->
+<div id="home" class="container">
+  <h2>Welcome to SY BCom CA (3rd Sem) Exam Portal</h2>
+  <p>Select a subject to start the exam or view study material.</p>
+  <div class="subjects">
+    <div class="card">
+      <div>
+        <img src="1.jpg" alt="Data Structure">
+        <h3>Data Structures (C)</h3>
+      </div>
+      <div style="width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="startExam('ds')">Start Exam</button>
+        <button class="secondary" onclick="showStudy('ds')">Study Material</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <img src="2.jpg" alt="PHP">
+        <h3>PHP</h3>
+      </div>
+      <div style="width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="startExam('php')">Start Exam</button>
+        <button class="secondary" onclick="showStudy('php')">Study Material</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <img src="3.jpg" alt="Cyber Security">
+        <h3>Cyber Security</h3>
+      </div>
+      <div style="width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="startExam('cyber')">Start Exam</button>
+        <button class="secondary" onclick="showStudy('cyber')">Study Material</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:30px;text-align:center;">
+    <a id="syllabusLink" class="small" href="SPPU_NEP_SYB.COM.%20(CA)%20Semester%20III_24062025.pdf" target="_blank" rel="noopener" style="color:#007bff;">Download Syllabus PDF (Semester III)</a>
+  </div>
+</div>
+
+<!-- Profile Page -->
+<div id="profile" class="container hidden">
+  <h2>👤 Profile</h2>
+  <p id="profileName">Login to see your profile.</p>
+  <div class="results-history" id="historyDiv" style="display:none;">
+    <h4>Previous Results</h4>
+    <ul id="resultsList"></ul>
+  </div>
+</div>
+
+<!-- Combined Login/Register Page -->
+<div id="auth" class="container hidden auth-container">
+  <form id="loginForm" onsubmit="login(event)">
+    <h2>Login</h2>
+    <input type="text" id="loginUser" placeholder="Username" required>
+    <input type="email" id="loginEmail" placeholder="Email ID" required>
+    <input type="password" id="loginPass" placeholder="Password" required>
+    <button type="submit">Login</button>
+    <div class="form-toggle-link">
+      Don't have an account? <a href="#" onclick="toggleAuthForm('register')">Register here</a>
+    </div>
+  </form>
+
+  <form id="registerForm" onsubmit="register(event)" class="hidden">
+    <h2>Register</h2>
+    <input type="text" id="regUser" placeholder="Username" required>
+    <input type="email" id="regEmail" placeholder="Email ID" required>
+    <input type="password" id="regPass" placeholder="Password" required>
+    <button type="submit">Register</button>
+    <div class="form-toggle-link">
+      Already have an account? <a href="#" onclick="toggleAuthForm('login')">Login here</a>
+    </div>
+  </form>
+</div>
+
+<!-- Study Material Page -->
+<div id="study" class="container hidden">
+  <h2 id="studyTitle">Study Material</h2>
+  <div id="studyContent" class="study-links"></div>
+  <button onclick="showPage('home')">Back to Home</button>
+</div>
+
+<!-- Exam Page -->
+<div id="exam" class="container hidden">
+  <h2 id="examTitle"></h2>
+
+  <div class="controls">
+    <button onclick="saveProgress()">Save Progress</button>
+    <button class="secondary" onclick="clearProgress()">Clear Saved Progress</button>
+    <button onclick="showResultsHistory()">View My Results</button>
+    <div style="margin-left:auto;" class="small">Logged in as: <span id="currentUserLabel">-</span></div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center;">
+    <button onclick="submitExam()">Submit Exam</button>
+    <button class="secondary" onclick="partialSave()">Auto-Save Now</button>
+    <button class="secondary" onclick="showPage('home')">Exit Exam</button>
+  </div>
+
+  <p id="result" class="small" style="margin-top:15px;text-align:center;font-weight:bold;color:#007bff;"></p>
+
+  <div id="resumeNote" class="small" style="margin-top:10px;color:#aaa;text-align:center;"></div>
+</div>
+
+<footer>
+  <p>© 2025 Online Exam Portal | Designed for SY BCom CA</p>
+</footer>
+
+<script>
+  const syllabusPdf = "SPPU_NEP_SYB.COM.%20(CA)%20Semester%20III_24062025.pdf";
+
+  const studyResources = {
+    ds:[
+      {title:"Visualising Sorting & DS (visualgo)", url:"https://visualgo.net/en/sorting"},
+      {title:"Data Structures Using C - Reference books (search in library)", url:"https://openlibrary.org/"},
+      {title:"GeeksforGeeks - Data Structures", url:"https://www.geeksforgeeks.org/data-structures/"},
+      {title:"Tutorialspoint - Data Structures", url:"https://www.tutorialspoint.com/data_structures_algorithms/index.htm"}
+    ],
+    php:[
+      {title:"W3Schools - PHP Tutorial", url:"https://www.w3schools.com/php/"},
+      {title:"TutorialsPoint - PHP", url:"https://www.tutorialspoint.com/php/index.htm"},
+      {title:"GeeksforGeeks - PHP", url:"https://www.geeksforgeeks.org/php/php-tutorial/"},
+      {title:"E-PGPathshala / e-resources", url:"https://epgp.inflibnet.ac.in/"}
+    ],
+    cyber:[
+      {title:"NPTEL Cyber Security (Swayam listing)", url:"https://nptel.ac.in/courses/106106248"},
+      {title:"Swayam Cyber Laws (sample)", url:"https://onlinecourses.swayam2.ac.in/cec25_cs04/preview"},
+      {title:"Cyber Security - Overview resources", url:"https://www.cisa.gov/"}
+    ]
+  };
+
+  const questionBank = {
+    ds: [
+      {q:"Which data structure uses FIFO principle?", options:["Stack","Queue","Tree","Graph"], ans:"Queue"},
+      {q:"Which of these is linear data structure?", options:["Array","Tree","Graph","Hash"], ans:"Array"},
+      {q:"Which traversal is used in Binary Search Tree for sorted order?", options:["Inorder","Preorder","Postorder","Level Order"], ans:"Inorder"},
+      {q:"Which data structure uses LIFO principle?", options:["Queue","Stack","Heap","Graph"], ans:"Stack"},
+      {q:"Which algorithm is used in shortest path?", options:["Dijkstra","Prim","Kruskal","Ford"], ans:"Dijkstra"},
+      {q:"Which is not a type of linked list?", options:["Single","Double","Circular","Parallel"], ans:"Parallel"},
+      {q:"Which is best for implementing recursion?", options:["Queue","Stack","Array","Graph"], ans:"Stack"},
+      {q:"Hash tables use?", options:["Arrays","Stacks","Queues","Graphs"], ans:"Arrays"},
+      {q:"Binary search requires?", options:["Sorted data","Unsorted data","Tree only","Graph"], ans:"Sorted data"},
+      {q:"Which is non-linear?", options:["Stack","Queue","Array","Tree"], ans:"Tree"},
+      {q:"Time complexity of searching in BST (average)?", options:["O(log n)","O(n)","O(1)","O(n log n)"], ans:"O(log n)"},
+      {q:"DFS uses?", options:["Stack","Queue","Array","Heap"], ans:"Stack"},
+      {q:"BFS uses?", options:["Stack","Queue","Array","Tree"], ans:"Queue"},
+      {q:"Heap is used in?", options:["Heap Sort","Merge Sort","Quick Sort","Insertion Sort"], ans:"Heap Sort"},
+      {q:"Circular queue avoids?", options:["Overflow","Underflow","Wastage","Sorting"], ans:"Wastage"},
+      {q:"Which data structure is needed to convert infix to postfix?", options:["Stack","Queue","Tree","Graph"], ans:"Stack"},
+      {q:"Which stores elements in key-value pairs?", options:["Array","Hash Map","Queue","Stack"], ans:"Hash Map"},
+      {q:"Which tree is balanced?", options:["AVL","BST","Heap","Binary Tree"], ans:"AVL"},
+      {q:"Minimum spanning tree algorithm?", options:["Kruskal","Binary Search","DFS","BFS"], ans:"Kruskal"},
+      {q:"Which data structure is used in function calls?", options:["Stack","Queue","Tree","Array"], ans:"Stack"}
+    ],
+    php: [
+      {q:"PHP stands for?", options:["Personal Home Page","Private Home Page","Preprocessed Hypertext","Preprocessor Home Page"], ans:"Personal Home Page"},
+      {q:"Which symbol is used to declare variables in PHP?", options:["$","#","@","&"], ans:"$"},
+      {q:"Which function is used to include a file?", options:["include()","import()","require()","Both include() & require()"], ans:"Both include() & require()"},
+      {q:"PHP files have extension?", options:[".ph",".php",".html",".xml"], ans:".php"},
+      {q:"Which function is used to get length of string?", options:["strlen()","length()","count()","strcount()"], ans:"strlen()"},
+      {q:"Which loop is used in PHP?", options:["for","while","foreach","All"], ans:"All"},
+      {q:"Which superglobal holds form data?", options:["$_POST","$_FORM","$_DATA","$_SEND"], ans:"$_POST"},
+      {q:"Which superglobal holds query string data?", options:["$_GET","$_POST","$_REQUEST","$_SESSION"], ans:"$_GET"},
+      {q:"Which function starts session?", options:["start_session()","session_start()","begin_session()","init_session()"], ans:"session_start()"},
+      {q:"Which function connects MySQL DB?", options:["mysqli_connect()","connect_db()","mysql_db()","db_connect()"], ans:"mysqli_connect()"},
+      {q:"Which tag embeds PHP in HTML?", options:["<?php ?>","<php> </php>","<? ?>","<?php?>"], ans:"<?php ?>"},
+      {q:"Which function reads file?", options:["fread()","file()","read()","Both fread() & file()"], ans:"Both fread() & file()"},
+      {q:"Which function writes file?", options:["fwrite()","file_put_contents()","write()","Both fwrite() & file_put_contents()"], ans:"Both fwrite() & file_put_contents()"},
+      {q:"Which array has string keys?", options:["Indexed","Associative","Multidimensional","All"], ans:"Associative"},
+      {q:"Which array has array inside array?", options:["Indexed","Associative","Multidimensional","All"], ans:"Multidimensional"},
+      {q:"Which operator is used for concatenation?", options:[".","+","&","*"], ans:"."},
+      {q:"Which function converts string to lowercase?", options:["strtolower()","tolower()","lowercase()","toLowerCase()"], ans:"strtolower()"},
+      {q:"Which function converts string to uppercase?", options:["strtoupper()","toupper()","uppercase()","toUpper()"], ans:"strtoupper()"},
+      {q:"Which function removes whitespace?", options:["trim()","remove()","strip()","clean()"], ans:"trim()"},
+      {q:"Which variable holds uploaded file?", options:["$_FILES","$_UPLOAD","$_DOC","$_MEDIA"], ans:"$_FILES"}
+    ],
+    cyber: [
+      {q:"Which of the following is a strong password?", options:["123456","qwerty","MyPass@123","abcd"], ans:"MyPass@123"},
+      {q:"Phishing is related to?", options:["Fishing in lake","Data stealing","File compression","Encryption"], ans:"Data stealing"},
+      {q:"Firewall is used for?", options:["Cooking","Network Security","Printing","Gaming"], ans:"Network Security"},
+      {q:"SSL is used for?", options:["Secure communication","Image editing","Gaming","Coding"], ans:"Secure communication"},
+      {q:"Which is not a malware?", options:["Virus","Worm","Trojan","Compiler"], ans:"Compiler"},
+      {q:"Ransomware does?", options:["Encrypt files","Delete files","Copy files","Print files"], ans:"Encrypt files"},
+      {q:"Two-factor authentication adds?", options:["Extra security","Extra virus","Extra malware","Extra spam"], ans:"Extra security"},
+      {q:"HTTPS uses?", options:["SSL/TLS","HTTP","FTP","SMTP"], ans:"SSL/TLS"},
+      {q:"Which attack floods server?", options:["DoS","SQL Injection","Phishing","Spoofing"], ans:"DoS"},
+      {q:"Which is a biometric authentication?", options:["Password","PIN","Fingerprint","Captcha"], ans:"Fingerprint"},
+      {q:"VPN provides?", options:["Secure browsing","Faster download","More spam","Gaming"], ans:"Secure browsing"},
+      {q:"Social engineering is?", options:["Hacking people","Software update","Network setup","Programming"], ans:"Hacking people"},
+      {q:"Which protocol sends email?", options:["SMTP","HTTP","FTP","IMAP"], ans:"SMTP"},
+      {q:"Which protocol retrieves email?", options:["POP3/IMAP","HTTP","FTP","SMTP"], ans:"POP3/IMAP"},
+      {q:"Which is a strong encryption algorithm?", options:["AES","MD5","DES","ROT13"], ans:"AES"},
+      {q:"Which device prevents unauthorized access?", options:["Firewall","Switch","Router","Hub"], ans:"Firewall"},
+      {q:"Spyware does?", options:["Steal info","Clean PC","Speed PC","Play video"], ans:"Steal info"},
+      {q:"Which virus attaches to files?", options:["File Infector","Worm","Logic Bomb","Ransomware"], ans:"File Infector"},
+      {q:"Which technique hides message?", options:["Steganography","Phishing","Spoofing","Flooding"], ans:"Steganography"},
+      {q:"Which law deals with cyber crimes in India?", options:["IT Act 2000","Cyber Law 2010","Digital Act","IPC 302"], ans:"IT Act 2000"}
+    ]
+  };
+
+  let currentUser = null;
+  let currentSubject = null;
+  let examQuestions = [];
+  let autoSaveTimer = null;
+
+  // Basic page switcher
+  function showPage(id){
+    document.querySelectorAll('.container').forEach(div=>div.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    if(id==='profile') renderProfile();
+    if(id==='auth') toggleAuthForm('login'); // Default to login form when showing auth page
+  }
+
+  // Toggle between Login and Register forms
+  function toggleAuthForm(formType) {
+    if (formType === 'login') {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+    } else {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+    }
+  }
+
+  // Registration & login (simple localStorage)
+  function register(e){
+    e.preventDefault();
+    let user = document.getElementById("regUser").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let pass = document.getElementById("regPass").value;
+
+    if(!user || !email || !pass) {
+      alert("Please fill in all registration fields.");
+      return;
+    }
+    if (localStorage.getItem("user_"+user)) {
+      alert("Username already exists. Please choose a different username.");
+      return;
+    }
+    if (localStorage.getItem("email_"+email)) {
+      alert("Email ID already registered. Please use a different email or login.");
+      return;
+    }
+
+    localStorage.setItem("user_"+user, JSON.stringify({password: pass, email: email}));
+    localStorage.setItem("email_"+email, user); // Map email to username for quick lookup
+    alert("Registered Successfully! Please login.");
+    toggleAuthForm('login'); // Switch to login form after successful registration
+  }
+
+  function login(e){
+    e.preventDefault();
+    let user = document.getElementById("loginUser").value.trim();
+    let email = document.getElementById("loginEmail").value.trim();
+    let pass = document.getElementById("loginPass").value;
+
+    if(!user || !email || !pass) {
+      alert("Please fill in all login fields.");
+      return;
+    }
+
+    const storedUserData = localStorage.getItem("user_"+user);
+    if(storedUserData){
+      const userData = JSON.parse(storedUserData);
+      if(userData.password === pass && userData.email === email){
+        currentUser = user;
+        document.getElementById("profileName").innerText = "Welcome, "+user+" 🎉";
+        document.getElementById("currentUserLabel").innerText = user;
+        alert("Login Successful!");
+        showPage('home');
+      } else {
+        alert("Invalid Username, Email, or Password!");
+      }
+    } else {
+      alert("Invalid Username, Email, or Password!");
+    }
+  }
+
+  function logout(){
+    currentUser = null;
+    document.getElementById("currentUserLabel").innerText = "-";
+    alert("Logged out!");
+    showPage('home');
+  }
+
+  // Start exam & load questions
+  function startExam(subject){
+    if(!ensureLoggedIn()) return;
+    currentSubject = subject;
+    showPage('exam');
+    const examTitle = { ds:"Data Structures Exam (C)", php:"PHP Exam", cyber:"Cyber Security Exam" };
+    document.getElementById("examTitle").innerText = examTitle[subject] || "Exam";
+    loadQuestions(subject);
+    // indicate saved progress if any
+    const saved = loadSavedAnswers();
+    const resumeNote = document.getElementById('resumeNote');
+    if(saved && Object.keys(saved).length>0){
+      resumeNote.innerText = "Saved progress loaded. You can continue or clear saved progress.";
+    } else {
+      resumeNote.innerText = "";
+    }
+    // start autosave interval
+    startAutoSave();
+  }
+
+  function ensureLoggedIn(){
+    if(!currentUser){
+      alert("Please login first!");
+      showPage('auth'); // Redirect to combined auth page
+      return false;
+    }
+    return true;
+  }
+
+  // Render questions and attempt to load saved answers
+  function loadQuestions(subject){
+    let questionsDiv=document.getElementById("questions");
+    questionsDiv.innerHTML="";
+    const questions = questionBank[subject] ? JSON.parse(JSON.stringify(questionBank[subject])) : [];
+    examQuestions = questions;
+    questions.forEach((q,i)=>{
+      let div=document.createElement("div");
+      div.className="question";
+      div.innerHTML=`<p><b>Q${i+1}. ${q.q}</b></p>`+
+        q.options.map(o=>`<label><input type='radio' name='q${i}' value='${o}'> ${o}</label>`).join("");
+      questionsDiv.appendChild(div);
+    });
+    // load saved answers and set checked
+    const saved = loadSavedAnswers();
+    if(saved){
+      Object.keys(saved).forEach(key=>{
+        const idx = Number(key.replace('q',''));
+        const val = saved[key];
+        const el = document.querySelector(`input[name='q${idx}'][value="${escapeSelector(val)}"]`);
+        if(el) el.checked = true;
+      });
+    }
+    // attach change listeners to inputs to auto-save
+    document.querySelectorAll("#questions input[type=radio]").forEach(radio=>{
+      radio.addEventListener('change', ()=> {
+        saveAnswersToLocal(false); // auto background save
+      });
+    });
+    window.examQuestions = examQuestions;
+  }
+
+  // Utility to escape selector for radio value containing special chars
+  function escapeSelector(str){
+    return CSS.escape ? CSS.escape(str) : str.replace(/([ #;?%&,.+*~\':"!^$[\]()=>|\/@])/g,'\\$1');
+  }
+
+  // Save answers manually
+  function saveProgress(){
+    if(!ensureLoggedIn()) return;
+    saveAnswersToLocal(true);
+    alert("Progress saved.");
+  }
+
+  // Partial save trigger (same as saveProgress but without alert)
+  function partialSave(){
+    if(!ensureLoggedIn()) return;
+    saveAnswersToLocal(true);
+    document.getElementById('result').innerText = "Progress saved at " + new Date().toLocaleTimeString();
+    setTimeout(()=> document.getElementById('result').innerText = "", 3000);
+  }
+
+  // Clear saved progress for this user+subject
+  function clearProgress(){
+    if(!ensureLoggedIn()) return;
+    if(!currentSubject) return alert("No subject in progress.");
+    const key = `progress_${currentUser}_${currentSubject}`;
+    localStorage.removeItem(key);
+    // uncheck on page
+    document.querySelectorAll("#questions input[type=radio]").forEach(i=>i.checked=false);
+    alert("Saved progress cleared for " + currentSubject);
+    document.getElementById('resumeNote').innerText = ""; // Clear resume note
+  }
+
+  // Save answers to localStorage. 'showMsg' controls alert display.
+  function saveAnswersToLocal(showMsg){
+    if(!currentUser || !currentSubject) return;
+    const answers = {};
+    examQuestions.forEach((q,i)=>{
+      const sel = document.querySelector(`input[name='q${i}']:checked`);
+      if(sel) answers[`q${i}`] = sel.value;
+    });
+    const key = `progress_${currentUser}_${currentSubject}`;
+    localStorage.setItem(key, JSON.stringify(answers));
+    if(showMsg) {
+      // optional feedback
+    }
+  }
+
+  // Load saved answers
+  function loadSavedAnswers(){
+    if(!currentUser || !currentSubject) return null;
+    const key = `progress_${currentUser}_${currentSubject}`;
+    const raw = localStorage.getItem(key);
+    if(!raw) return null;
+    try { return JSON.parse(raw); } catch(e){ return null; }
+  }
+
+  // Submit exam, compute score, save result to history
+  function submitExam(){
+    if(!ensureLoggedIn()) return;
+    if(!examQuestions || !examQuestions.length) return alert("No questions loaded.");
+    // compute
+    let score=0;
+    const answersGiven = {};
+    examQuestions.forEach((q,i)=>{
+      const ans=document.querySelector(`input[name='q${i}']:checked`);
+      if(ans && ans.value===q.ans) score++;
+      if(ans) answersGiven[`q${i}`]=ans.value;
+    });
+    const resultText = `You scored ${score} out of ${examQuestions.length}`;
+    document.getElementById("result").innerText = resultText;
+
+    // store result with timestamp in per-user history
+    const historyKey = `results_${currentUser}`;
+    const raw = localStorage.getItem(historyKey);
+    let history = raw ? JSON.parse(raw) : [];
+    history.unshift({
+      subject: currentSubject,
+      score: score,
+      total: examQuestions.length,
+      timestamp: new Date().toISOString(),
+      answers: answersGiven
+    });
+    // keep last 50 entries
+    if(history.length>50) history = history.slice(0,50);
+    localStorage.setItem(historyKey, JSON.stringify(history));
+
+    // clear saved progress for this subject after submission
+    localStorage.removeItem(`progress_${currentUser}_${currentSubject}`);
+    document.getElementById('resumeNote').innerText = ""; // Clear resume note
+
+    renderProfile(); // update history list in profile if open
+  }
+
+  // Show study material
+  function showStudy(subject){
+    const titleMap = { ds: "Data Structures (C) - Study Material", php: "PHP - Study Material", cyber: "Cyber Security - Study Material" };
+    document.getElementById("studyTitle").innerText = titleMap[subject] || "Study Material";
+    const content = document.getElementById("studyContent");
+    content.innerHTML = "<p class='small'>Useful links & resources (open in a new tab):</p>";
+    const list = document.createElement('ul');
+    (studyResources[subject] || []).forEach(r=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>`;
+      list.appendChild(li);
+    });
+    // link to lab assignments / topics from syllabus
+    const syllabusAnchor = document.createElement('p');
+    syllabusAnchor.className = "small";
+    syllabusAnchor.innerHTML = `Syllabus PDF: <a href="${syllabusPdf}" target="_blank" rel="noopener" style="color:#007bff;">Open Semester III Syllabus</a>`;
+    content.appendChild(list);
+    content.appendChild(syllabusAnchor);
+    showPage('study');
+  }
+
+  // Results history view
+  function showResultsHistory(){
+    if(!ensureLoggedIn()) return;
+    const historyKey = `results_${currentUser}`;
+    const raw = localStorage.getItem(historyKey);
+    const hist = raw ? JSON.parse(raw) : [];
+    if(hist.length===0) {
+      alert("No results yet.");
+      return;
+    }
+    showPage('profile'); // Show results in profile page
+  }
+
+  // Render profile + results
+  function renderProfile(){
+    if(!currentUser) {
+      document.getElementById("profileName").innerText = "Login to see your profile.";
+      document.getElementById("historyDiv").style.display = "none";
+      return;
+    }
+    document.getElementById("profileName").innerText = "Welcome, "+currentUser+" 🎉";
+    const historyKey = `results_${currentUser}`;
+    const raw = localStorage.getItem(historyKey);
+    const hist = raw ? JSON.parse(raw) : [];
+    const resultsList = document.getElementById("resultsList");
+    resultsList.innerHTML = "";
+    if(hist.length===0){
+      document.getElementById("historyDiv").style.display = "none";
+      return;
+    }
+    hist.forEach(item=>{
+      const li = document.createElement('li');
+      const when = new Date(item.timestamp).toLocaleString();
+      li.innerHTML = `<strong>${item.subject.toUpperCase()}</strong> — ${item.score}/${item.total} — <span class="small">${when}</span>`;
+      resultsList.appendChild(li);
+    });
+    document.getElementById("historyDiv").style.display = "block";
+  }
+
+  // Auto-save mechanism: saves every 30 seconds if changes exist
+  function startAutoSave(){
+    if(autoSaveTimer) clearInterval(autoSaveTimer);
+    autoSaveTimer = setInterval(()=>{
+      if(currentUser && currentSubject){
+        saveAnswersToLocal(false);
+        // console.log("Auto-saved at", new Date().toLocaleTimeString());
+      }
+    }, 30000); // 30 seconds
+  }
+
+  // On page load, ensure home shows
+  showPage('home');
+
+  // Helpful: on unload, do a final auto-save
+  window.addEventListener('beforeunload', ()=> {
+    if(currentUser && currentSubject) saveAnswersToLocal(false);
+  });
+
+</script>
+
+</body>
+</html>
